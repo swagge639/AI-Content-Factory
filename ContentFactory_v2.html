@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Контент-завод — AI Studio</title>
+<style>
+:root{
+ --bg:#0b1422;--sidebar:#0e1a2b;--panel:#132238;--panel2:#172941;--panel3:#1d334d;
+ --line:#283d58;--text:#edf4fb;--muted:#91a5bd;--muted2:#71869f;
+ --blue:#55bce8;--blue2:#268dbb;--cyan:rgba(85,188,232,.13);
+ --gold:#dfb66b;--green:#42c99a;--red:#ed8585;--radius:15px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+button,textarea,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.app{height:100vh;display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:66px minmax(0,1fr)}
+.topbar{grid-column:1/-1;display:flex;align-items:center;padding:0 22px;gap:18px;background:#0d1929;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:11px;width:235px;flex-shrink:0}
+.brand-mark{width:37px;height:37px;border-radius:12px;background:linear-gradient(145deg,#238fbd,#173c60);display:grid;place-items:center;font-size:21px;box-shadow:0 5px 17px #0b456a66}
+.brand-name{font-size:15px;font-weight:760}.brand-sub{font-size:9px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin-top:3px}
+.top-divider{height:27px;width:1px;background:var(--line)}
+.workspace{font-size:12px;color:var(--muted)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.role-switch{display:flex;padding:3px;background:#091523;border:1px solid var(--line);border-radius:10px}
+.role-switch button{border:0;background:transparent;color:var(--muted);padding:7px 11px;border-radius:7px;font-size:11px;font-weight:650}
+.role-switch button.active{background:#203a55;color:#e5f7ff}
+.user{display:flex;align-items:center;gap:8px;padding-left:13px;border-left:1px solid var(--line);font-size:12px}
+.avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#dfbd7d,#9c7139);color:#182437;font-weight:800}
+.sidebar{min-height:0;background:var(--sidebar);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:17px 12px 12px;overflow-y:auto}
+.sidebar-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#7187a1;font-weight:750;padding:9px 10px 7px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;border:1px solid transparent;color:#afc0d3;font-size:12px;font-weight:550;margin:2px 0;transition:.15s}
+.nav-item:hover{background:#172a41;color:#f1f7fc}
+.nav-item.active{background:linear-gradient(90deg,rgba(85,188,232,.17),rgba(85,188,232,.045));border-color:#31536d;color:#e7f8ff}
+.ico{width:18px;text-align:center;font-size:15px}.badge{margin-left:auto;background:#d9ae61;color:#1b2a3a;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:800}
+.new-chat{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 12px;padding:10px;border:1px solid #347093;border-radius:10px;background:linear-gradient(135deg,#1d6487,#174260);color:#f2fbff;font-size:12px;font-weight:700}
+.new-chat:hover{filter:brightness(1.12)}
+.chat-list{display:flex;flex-direction:column;gap:3px}
+.chat-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;color:#aabbd0;font-size:11px;cursor:pointer;border:1px solid transparent;min-width:0}
+.chat-item:hover{background:#15263b}.chat-item.active{background:#1a3048;border-color:#2b4d69;color:#eff8ff}
+.chat-item .chat-icon{color:#7d9bb8;font-size:13px}.chat-item .chat-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.sidebar-spacer{flex:1;min-height:16px}
+.sidebar-foot{border-top:1px solid var(--line);padding-top:10px}
+main{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse at 50% 0%,rgba(28,66,98,.18),transparent 55%),var(--bg)}
+.main-head{height:57px;flex-shrink:0;border-bottom:1px solid rgba(40,61,88,.75);display:flex;align-items:center;padding:0 26px;gap:12px}
+.main-head h1{font-size:13px;font-weight:700}.head-meta{font-size:10px;color:var(--muted);margin-left:3px}
+.head-spacer{flex:1}.connection{font-size:10px;color:#80d8b8;display:flex;align-items:center;gap:6px}.connection:before{content:"";width:6px;height:6px;border-radius:50%;background:#42c99a}
+.icon-btn{width:31px;height:31px;border:1px solid var(--line);border-radius:9px;background:#14243a;color:#a9bdd1}
+.conversation{flex:1;min-height:0;overflow-y:auto;padding:28px 22px 24px;scroll-behavior:smooth}
+.conversation-inner{max-width:850px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:22px}
+.empty-state{margin:auto;text-align:center;max-width:500px;padding:35px 20px}
+.empty-logo{width:62px;height:62px;margin:0 auto 18px;border-radius:21px;background:linear-gradient(145deg,#1c5274,#152a42);border:1px solid #35617e;display:grid;place-items:center;font-size:34px;box-shadow:0 0 45px rgba(48,154,201,.13)}
+.empty-state h2{font-size:22px;letter-spacing:-.02em;margin-bottom:9px}
+.empty-state p{font-size:12px;color:var(--muted);line-height:1.65}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.suggestion{border:1px solid #2b4560;background:#12243a;color:#b9cde0;padding:9px 12px;border-radius:11px;font-size:11px}
+.suggestion:hover{border-color:#4ca9d0;color:#e4f7ff;background:#18344b}
+.message{display:flex;gap:12px;max-width:100%;align-items:flex-start}
+.message.user{flex-direction:row-reverse}
+.msg-avatar{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;background:#1a3854;color:#aeeaff;font-size:14px}
+.message.user .msg-avatar{background:#293b52;color:#e8c989;font-size:11px;font-weight:800}
+.msg-content{max-width:min(760px,calc(100% - 45px));min-width:0}
+.msg-author{font-size:10px;color:var(--muted);margin:1px 0 6px}
+.message.user .msg-author{text-align:right}
+.bubble{padding:12px 15px;border:1px solid #263d57;background:#13243a;border-radius:4px 14px 14px 14px;color:#e2ebf5;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user .bubble{background:#1b3853;border-color:#315775;border-radius:14px 4px 14px 14px}
+.result-card{margin-top:11px;border:1px solid #2d4965;background:linear-gradient(145deg,#142941,#102034);border-radius:14px;overflow:hidden}
+.result-top{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid #29415b}
+.result-top strong{font-size:11px}.tag{font-size:9px;font-weight:750;padding:4px 8px;border-radius:20px;background:rgba(223,182,107,.13);color:var(--gold)}
+.result-body{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;padding:13px}
+.media{min-height:160px;border:1px dashed #3c5d78;border-radius:11px;background:radial-gradient(circle at 50% 40%,rgba(65,164,207,.18),transparent 55%),#0d1b2c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;color:var(--muted);padding:12px}
+.media .mascot{font-size:52px}.media strong{font-size:10px;color:#dcebf7}.media small{font-size:9px;line-height:1.4}
+.result-text{min-width:0}.result-text label{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
+.editable{min-height:140px;padding:11px;border:1px solid #304a65;background:#0d1a2a;border-radius:10px;font-size:11px;line-height:1.65;color:#e5edf6;outline:none}
+.editable:focus{border-color:var(--blue)}
+.result-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 13px 13px}
+.btn{border:1px solid transparent;border-radius:9px;padding:8px 11px;font-size:10px;font-weight:700;transition:.15s}
+.primary{background:linear-gradient(135deg,#39a8d5,#237da9);color:#fff}.primary:hover{filter:brightness(1.1)}
+.secondary{background:#1b334d;border-color:#34516d;color:#d7e8f6}.secondary:hover{background:#24415d}
+.quiet{background:transparent;border-color:#2c435d;color:#aebfd1}.quiet:hover{background:#1a2c43}
+.danger{background:#472b35;border-color:#76434d;color:#ffb1b1}
+.composer-wrap{flex-shrink:0;padding:12px 22px 17px;background:linear-gradient(180deg,rgba(11,20,34,0),#0b1422 23%)}
+.composer{max-width:850px;margin:0 auto;border:1px solid #34516e;background:#111f32;border-radius:17px;box-shadow:0 12px 35px rgba(0,0,0,.25);padding:9px 11px 8px}
+.composer textarea{width:100%;min-height:44px;max-height:150px;resize:none;border:0;outline:0;background:transparent;color:var(--text);font-size:12px;line-height:1.5;padding:7px 7px}
+.composer textarea::placeholder{color:#758ba4}
+.composer-bottom{display:flex;align-items:center;gap:8px;padding:2px 3px 1px}
+.mode-select{display:flex;gap:5px}
+.mode-select button{border:1px solid transparent;background:transparent;color:#9eb2c8;border-radius:8px;padding:6px 9px;font-size:10px}
+.mode-select button.active{background:#1d3b55;border-color:#345c78;color:#dff6ff}
+.composer-hint{font-size:9px;color:#71869d;margin-left:4px}
+.send{margin-left:auto;width:32px;height:32px;border:0;border-radius:10px;background:linear-gradient(145deg,#48b6e2,#247da9);color:white;font-size:16px;font-weight:800}
+.composer-note{max-width:850px;margin:7px auto 0;text-align:center;color:#637991;font-size:9px}
+.view{flex:1;min-height:0;overflow:auto;padding:28px}
+.page-title{max-width:1000px;margin:0 auto 20px}.eyebrow{font-size:9px;color:var(--blue);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.page-title h2{font-size:23px}.page-title p{font-size:11px;color:var(--muted);margin-top:6px}
+.panel{max-width:1000px;margin:0 auto;background:linear-gradient(145deg,#14263d,#101f32);border:1px solid var(--line);border-radius:15px;padding:19px}
+.panel h3{font-size:13px;margin-bottom:5px}.panel-sub{font-size:10px;color:var(--muted);margin-bottom:13px}
+.list-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #263b54}.list-row:last-child{border-bottom:0}
+.thumb{width:46px;height:43px;border-radius:10px;background:#1b3c58;display:grid;place-items:center;font-size:18px}
+.row-main{flex:1;min-width:0}.row-title{font-size:11px;font-weight:700}.row-meta{font-size:9px;color:var(--muted);margin-top:4px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:11px}th{text-align:left;color:#8095ae;font-size:9px;text-transform:uppercase;letter-spacing:.07em;padding:10px;border-bottom:1px solid var(--line)}td{padding:12px 10px;border-bottom:1px solid #263b54;color:#d3dfeb}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:700}.on{background:#164335;color:#6be0b3}.off{background:#472b35;color:#ffaaaa}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.kpi{padding:15px;border:1px solid var(--line);background:#122238;border-radius:12px}.kpi small{font-size:9px;color:var(--muted)}.kpi strong{display:block;font-size:21px;margin-top:8px}
+.chart{height:180px;display:flex;align-items:flex-end;gap:12px;padding:16px 10px 22px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 42px,rgba(92,119,150,.13) 43px)}.bar{flex:1;background:linear-gradient(180deg,#59c2e9,#247da9);border-radius:6px 6px 0 0;position:relative}.bar span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--muted)}
+.toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#20425b;border:1px solid #426985;color:#eefaff;padding:10px 15px;border-radius:10px;font-size:11px;z-index:30;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.ok{background:#174a3d;border-color:#2b8068}
+.admin-only{display:flex}body.cm .admin-only{display:none!important}
+@media(max-width:900px){.app{grid-template-columns:225px minmax(0,1fr)}.brand{width:210px}.result-body{grid-template-columns:1fr 1.2fr}}
+@media(max-width:680px){body{overflow:auto;height:auto}.app{height:auto;min-height:100vh;display:flex;flex-direction:column}.topbar{height:auto;min-height:62px;padding:10px 13px;flex-wrap:wrap}.brand{width:auto}.top-divider,.workspace{display:none}.top-right{margin-left:auto}.user{display:none}.sidebar{max-height:none;overflow:visible;padding:8px;display:block}.sidebar-label,.sidebar-spacer,.sidebar-foot{display:none}.sidebar nav{display:flex;overflow-x:auto}.nav-item{display:inline-flex;white-space:nowrap;margin:2px;padding:8px}.chat-list{display:grid;grid-template-columns:1fr 1fr}.new-chat{margin:5px 0}.main-head{height:48px;padding:0 14px}.conversation{min-height:55vh;padding:18px 12px}.composer-wrap{position:sticky;bottom:0;padding:9px 10px 12px;background:#0b1422}.result-body{grid-template-columns:1fr}.view{padding:18px 12px}.kpis{grid-template-columns:repeat(2,1fr)}}
+ .manager-switcher{background:#12243a;color:#dcebf7;border:1px solid #34516e;border-radius:9px;padding:7px 9px;font-size:10px;max-width:145px}
+.manager-switcher:focus{outline:1px solid var(--blue)}
+ .admin-control{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.admin-control select{background:#0d1a2a;color:#dce9f5;border:1px solid #34516e;border-radius:8px;padding:6px;font-size:10px}
+.readonly-entry{padding:10px 12px;border:1px solid #2b425d;background:#102137;border-radius:10px;margin:8px 0;font-size:11px;line-height:1.55}
+
+.editable{white-space:pre-wrap;overflow-wrap:anywhere;width:100%;resize:vertical;font-family:inherit}
+.result-body{grid-template-columns:175px minmax(0,1fr)}
+.result-card .tag{white-space:nowrap}
+.row-title,.row-meta{overflow-wrap:anywhere}
+.readonly-entry{white-space:pre-wrap;overflow-wrap:anywhere}
+button:disabled{opacity:.5;cursor:not-allowed}
+.admin-only-menu{display:none}
+body:not(.cm) .admin-only-menu{display:block}
+@media(max-width:680px){.result-body{grid-template-columns:1fr}}
+/* Tiger face, Noto Color Emoji, Google, SIL OFL 1.1. Embedded bitmap. */
+.musya{display:inline-block;width:1.22em;height:1.15em;background:url(data:image/png;base64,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) center/contain no-repeat;vertical-align:middle}
+.toast.show{transition:none}
+</style>
+</head>
+<body class="cm">
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark"><span class="musya" role="img" aria-label="Муся"></span></div><div><div class="brand-name">Контент-завод</div><div class="brand-sub">Демонстрационный прототип</div></div></div>
+ <div class="top-divider"></div><div class="workspace">Рабочее пространство · МИВлГУ</div>
+ <div class="top-right">
+  <div class="role-switch" title="Демонстрационное переключение ролей, не авторизация"><button id="roleCm" class="active" onclick="setRole('cm')">Контент-менеджер</button><button id="roleAdmin" onclick="setRole('admin')">Администратор</button></div>
+  <select id="managerSwitcher" class="manager-switcher" aria-label="Выбрать контент-менеджера" onchange="switchDemoManager(this.value)">
+    <option value="anna">Аня Соколова</option><option value="mark">Марк Дёмин</option>
+  </select>
+  <div class="user"><div class="avatar" id="avatar">А</div><span id="userName">Аня Соколова</span></div>
+ </div>
+</header>
+<aside class="sidebar">
+ <div class="sidebar-label">Рабочая область</div>
+ <nav>
+  <div class="nav-item active" data-view="chat"><span class="ico">✦</span> Создание контента</div>
+  <div class="nav-item admin-only" data-view="moderation"><span class="ico">✓</span> На проверке <span class="badge" id="modBadge">3</span></div>
+  <div class="nav-item" data-view="drafts"><span class="ico">▤</span> Черновики</div>
+  <div class="nav-item" data-view="published"><span class="ico">↗</span> Опубликованное</div>
+  <div class="nav-item admin-only" data-view="users"><span class="ico">♙</span> Пользователи</div>
+  <div class="nav-item admin-only" data-view="employeeChats"><span class="ico">◌</span> Диалоги сотрудников</div><div class="nav-item admin-only" data-view="integrations"><span class="ico">⌘</span> Интеграции и API</div>
+  <div class="nav-item admin-only" data-view="analytics"><span class="ico">▥</span> Аналитика</div>
+ </nav>
+ <div class="sidebar-label" style="margin-top:13px">История диалогов</div>
+ <button class="new-chat" onclick="newChat()">＋ Новый чат</button>
+ <div class="chat-list" id="chatList"></div>
+ <div class="sidebar-spacer"></div>
+ <div class="sidebar-foot"><div class="nav-item" onclick="toast('В прототипе нет авторизации; роли переключаются для демонстрации')"><span class="ico">↪</span> Выйти</div></div>
+</aside>
+<main>
+ <div id="chatView" class="view-chat" style="display:flex;flex-direction:column;min-height:0;flex:1">
+  <div class="main-head"><h1 id="threadTitle">Новый диалог</h1><span class="head-meta" id="threadMeta">· Черновая рабочая сессия</span><div class="head-spacer"></div><span class="connection">Демо · без подключения к ИИ</span><button class="icon-btn" title="Новый чат" onclick="newChat()">＋</button></div>
+  <div class="conversation" id="conversation"><div class="conversation-inner" id="messages">
+   <div class="empty-state" id="emptyState"><div class="empty-logo"><span class="musya" role="img" aria-label="Муся"></span></div><h2>С чего начнём?</h2><p>Опишите идею публикации или видео. Можно уточнять результат в диалоге, просить внести изменения и возвращаться к предыдущим материалам.</p><div class="suggestions"><button class="suggestion" onclick="suggest('Подготовь пост о начале сессии')">Пост о сессии</button><button class="suggestion" onclick="suggest('Создай видео с новостями института')">Видео с новостями</button><button class="suggestion" onclick="suggest('Напиши приглашение на день открытых дверей')">День открытых дверей</button></div></div>
+  </div></div>
+  <div class="composer-wrap">
+   <div class="composer"><textarea id="prompt" rows="1" placeholder="Напишите сообщение… (Enter — отправить, Shift + Enter — новая строка)" onkeydown="handleKey(event)"></textarea>
+    <div class="composer-bottom"><div class="mode-select"><button id="modePost" class="active" onclick="setMode('post')">▤ Пост</button><button id="modeVideo" onclick="setMode('video')">▷ Сценарий видео</button></div><span class="composer-hint">Локальный шаблон · ИИ не подключён</span><button class="send" onclick="sendMessage()" title="Отправить">↑</button></div>
+   </div><div class="composer-note">Проверяйте факты перед отправкой материала на проверку. Данные хранятся локально в браузере.</div>
+  </div>
+ </div>
+ <section id="moderationView" class="view hidden"><div class="page-title"><div class="eyebrow">Контроль качества</div><h2>Проверка материалов</h2><p>Проверьте факты и готовность публикации перед выпуском.</p></div><div class="panel"><h3>Очередь проверки</h3><div class="panel-sub">Утвердите материал, верните его на доработку или выпустите утверждённый материал внутри прототипа.</div><div id="modList"></div></div></section>
+ <section id="draftsView" class="view hidden"><div class="page-title"><div class="eyebrow">Рабочие материалы</div><h2>Черновики</h2><p>Материалы, которые можно продолжить редактировать.</p></div><div class="panel"><h3>Сохранённые черновики</h3><div id="draftList"></div></div></section>
+ <section id="publishedView" class="view hidden"><div class="page-title"><div class="eyebrow">История публикаций</div><h2>Опубликованный контент</h2><p>Материалы, выпущенные внутри прототипа.</p></div><div class="panel"><h3>Последние публикации</h3><div id="publishedList"></div></div></section>
+ <section id="usersView" class="view hidden"><div class="page-title"><div class="eyebrow">Доступ и безопасность</div><h2>Пользователи</h2><p>Управление участниками и ролями.</p></div><div class="panel"><button class="btn primary" onclick="addUser()">＋ Добавить пользователя</button><table><thead><tr><th>Пользователь</th><th>Роль</th><th>E-mail</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="userRows"></tbody></table></div><div class="panel" style="margin-top:16px"><h3>История действий с материалами</h3><div id="auditList"></div></div></section>
+ <section id="employeeChatsView" class="view hidden"><div class="page-title"><h2>Диалоги сотрудников</h2><p>Просмотр без редактирования.</p></div><div class="panel"><div id="employeeChatList"></div><div id="employeeChatPreview"></div></div></section><section id="integrationsView" class="view hidden"><div class="page-title"><div class="eyebrow">Подключения</div><h2>Интеграции и API</h2><p>Состояние сервисов генерации и площадок публикации.</p></div><div class="panel"><div class="panel-sub">Демонстрационные статусы. Реальные API-ключи в прототипе не хранятся.</div><table><thead><tr><th>Сервис</th><th>Назначение</th><th>Статус</th></tr></thead><tbody id="keyRows"></tbody></table></div></section>
+ <section id="analyticsView" class="view hidden"><div class="page-title"><div class="eyebrow">Эффективность</div><h2>Аналитика</h2><p>Демонстрационные показатели работы контент-завода.</p></div><div class="panel"><div class="kpis"><div class="kpi"><small>Создано материалов</small><strong>42</strong></div><div class="kpi"><small>Опубликовано</small><strong>17</strong></div><div class="kpi"><small>Просмотры</small><strong>12,4 тыс.</strong></div><div class="kpi"><small>Вовлечённость</small><strong>+8%</strong></div></div><h3>Динамика охватов</h3><div class="chart"><div class="bar" style="height:42%"><span>Пн</span></div><div class="bar" style="height:62%"><span>Вт</span></div><div class="bar" style="height:52%"><span>Ср</span></div><div class="bar" style="height:78%"><span>Чт</span></div><div class="bar" style="height:65%"><span>Пт</span></div><div class="bar" style="height:91%"><span>Сб</span></div><div class="bar" style="height:72%"><span>Вс</span></div></div></div></section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const STORE='content-factory-prototype-v2';
+const initial={users:[
+{id:'admin',name:'Кочетов И.А.',email:'kochetov@inst.ru',role:'Администратор',status:'Активен'},
+{id:'anna',name:'Аня Соколова',email:'sokolova@inst.ru',role:'Контент-менеджер',status:'Активен'},
+{id:'mark',name:'Марк Дёмин',email:'demin@inst.ru',role:'Контент-менеджер',status:'Активен'}],
+chats:[],materials:[],audit:[],next:1};
+let state;try{state=JSON.parse(localStorage.getItem(STORE))||initial}catch{state=initial}
+let role='cm',currentUser='anna',mode='post',activeChat=null,currentView='chat';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{toast('Не удалось сохранить данные в браузере')}}
+function uid(){return state.next++}
+function me(){return state.users.find(u=>u.id===currentUser)}
+function isCM(){return role==='cm'&&me()?.status==='Активен'&&me()?.role==='Контент-менеджер'}
+function isAdmin(){return role==='admin'&&currentUser==='admin'}
+function record(event,chat){state.audit.unshift({event,user:me()?.name||'Пользователь',material:chat.title,time:new Date().toLocaleString('ru-RU')})}
+function active(){return state.chats.find(c=>c.id===activeChat&&c.owner===currentUser)}
+function managers(){return state.users.filter(u=>u.role==='Контент-менеджер'&&u.status==='Активен')}
+function renderSwitcher(){
+ const sel=$('managerSwitcher');sel.innerHTML=managers().map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('');
+ if(role==='cm')sel.value=currentUser;sel.style.display=role==='cm'?'inline-block':'none';
+}
+function renderChatList(){
+ $('chatList').innerHTML=isCM()?state.chats.filter(c=>c.owner===currentUser).map(c=>`<div class="chat-item ${c.id===activeChat?'active':''}" onclick="openChat(${c.id})"><span class="chat-icon">◌</span><span class="chat-name">${esc(c.title)}</span></div>`).join(''):'';
+}
+function openChat(id){if(!isCM()||!state.chats.some(c=>c.id===id&&c.owner===currentUser))return;activeChat=id;renderChatList();renderMessages();showView('chat')}
+function newChat(){if(!isCM())return;const c={id:uid(),title:'Новый диалог',owner:currentUser,messages:[]};state.chats.unshift(c);persist();openChat(c.id);$('prompt').focus()}
+function switchDemoManager(id){
+ if(role!=='cm'||!managers().some(u=>u.id===id))return;
+ currentUser=id;activeChat=state.chats.find(c=>c.owner===id)?.id??null;updateIdentity();renderAll();showView('chat')
+}
+function updateIdentity(){
+ $('userName').textContent=me()?.name||'Нет активного сотрудника';$('avatar').textContent=me()?.name[0]||'—';
+ $('roleCm').classList.toggle('active',role==='cm');$('roleAdmin').classList.toggle('active',role==='admin');
+ document.body.classList.toggle('cm',role==='cm');renderSwitcher();
+ document.querySelectorAll('.new-chat,.sidebar-label:nth-of-type(2),[data-view="chat"]').forEach(el=>el.classList.toggle('hidden',role==='admin'));
+}
+function setRole(r){
+ if(r==='cm'&&!managers().length){toast('Нет активных контент-менеджеров');return}
+ if(!['cm','admin'].includes(r))return;
+ role=r;currentUser=r==='admin'?'admin':managers().find(u=>u.id===$('managerSwitcher').value)?.id||managers()[0].id;
+ activeChat=r==='cm'?(state.chats.find(c=>c.owner===currentUser)?.id??null):null;updateIdentity();renderAll();showView(r==='admin'?'moderation':'chat')
+}
+const adminViews=['moderation','users','integrations','analytics','employeeChats'];
+function showView(name){
+ if(adminViews.includes(name)&&!isAdmin()){toast('Раздел доступен только администратору');return}
+ if(name==='chat'&&!isCM()){toast('Создание материалов доступно контент-менеджеру');return}
+ if(!['chat','drafts','published',...adminViews].includes(name))return;
+ currentView=name;
+ ['chat','moderation','drafts','published','users','integrations','analytics','employeeChats'].forEach(v=>$(v+'View').classList.toggle('hidden',v!==name));
+ document.querySelectorAll('.nav-item[data-view]').forEach(n=>n.classList.toggle('active',n.dataset.view===name));
+ renderAll();
+}
+document.querySelectorAll('.nav-item[data-view]').forEach(n=>n.addEventListener('click',()=>showView(n.dataset.view)));
+function setMode(m){if(!['post','video'].includes(m))return;mode=m;$('modePost').classList.toggle('active',m==='post');$('modeVideo').classList.toggle('active',m==='video')}
+function suggest(t){$('prompt').value=t;sendMessage()}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
+function makeBody(topic,kind,variant){
+ const name=topic.replace(/\s+/g,' ').trim();
+ if(kind==='video')return variant%2===0?`Сценарий ролика: ${name}\n\nКадр 1. Муся приветствует зрителей.\nКадр 2. Показываем основные факты по теме.\nКадр 3. Приглашаем узнать подробности в официальных ресурсах МИВлГУ.\n\nПеред съёмкой уточните факты и даты.`:`Сценарий ролика: ${name}\n\nКадр 1. Заголовок на экране и обращение Муси.\nКадр 2. Короткий обзор темы с иллюстрациями.\nКадр 3. Призыв следить за новостями института.`;
+ return variant%2===0?`Привет, друзья! Это Муся!\n\nТема публикации: ${name}\n\nУзнайте больше об этом в официальных сообществах МИВлГУ. Делитесь новостями с друзьями и следите за обновлениями!`:`Друзья, на связи Муся!\n\nСегодня в центре внимания: ${name}\n\nНе пропускайте важные новости института. Подробности и актуальную информацию ищите в официальных источниках МИВлГУ.`;
+}
+function sendMessage(){
+ if(!isCM())return;const text=$('prompt').value.trim();if(!text)return;
+ const versions=active()?.messages.filter(m=>m.result).length??0;
+ let body;
+ try{body=makeBody(text,mode,versions);if(!body?.trim())throw Error()}
+ catch{toast('Ошибка подготовки текста');return}
+ if(!active())newChat();const c=active();if(!c)return;
+ const first=!c.messages.some(m=>m.result);
+ c.messages.push({who:'user',text});
+ if(first)c.title=text.slice(0,70)+(text.length>70?'…':'');
+
+ c.messages.push({who:'ai',text:'Подготовлен демонстрационный черновик по локальному шаблону. Текст можно отредактировать перед отправкой на проверку.',result:true,body,kind:mode,topic:text,version:versions+1,status:'Черновик',createdBy:me().name,modifiedBy:me().name});
+ record(first?'Создал материал':'Создал новую версию',c);$('prompt').value='';persist();renderAll();scrollBottom();
+}
+function editBody(i,value){
+ const c=active(),m=c?.messages[i];if(!isCM()||!m?.result||!['Черновик','На доработке'].includes(m.status))return;
+ if(m.body!==value){m.body=value;m.modifiedBy=me().name;if(!m.editLogged){record('Изменил материал',c);m.editLogged=true}persist()}
+}
+function regenerateLast(i){
+ if(!isCM())return;const c=active(),prev=c?.messages[i];if(!prev?.result)return;
+ const version=c.messages.filter(m=>m.result).length+1;
+ let body;try{body=makeBody(prev.topic,prev.kind,version-1);if(body===prev.body)body=makeBody(prev.topic,prev.kind,version);
+ if(!body?.trim())throw Error()}catch{toast('Ошибка подготовки текста');return}
+ c.messages.push({who:'ai',text:'Подготовлен другой вариант локального шаблона. Предыдущая версия сохранена в диалоге.',result:true,body,topic:prev.topic,kind:prev.kind,version,status:'Черновик',createdBy:me().name,modifiedBy:me().name});
+ record('Создал новую версию',c);persist();renderAll();scrollBottom()
+}
+function messageHtml(m,i){
+ if(m.who==='user')return `<div class="message user"><div class="msg-avatar">${esc(me()?.name[0])}</div><div class="msg-content"><div class="msg-author">Вы</div><div class="bubble">${esc(m.text)}</div></div></div>`;
+ const editable=['Черновик','На доработке'].includes(m.status);
+ return `<div class="message"><div class="msg-avatar"><span class="musya" role="img" aria-label="Муся"></span></div><div class="msg-content"><div class="msg-author">Контент-завод · Демо</div><div class="bubble">${esc(m.text)}</div>
+ <div class="result-card"><div class="result-top"><strong>${m.kind==='video'?'Сценарий видео':'Пост'} · версия ${m.version}</strong><span class="tag">${esc(m.status)}</span></div><div class="result-body"><div class="media"><div class="mascot">${m.kind==='video'?'▷':'<span class="musya" role="img" aria-label="Муся"></span>'}</div><strong>Условный визуальный маркер</strong><small>Генерация изображений и видео не подключена</small></div><div class="result-text"><label for="edit-${i}">Текст материала${editable?' · можно редактировать':''}</label><textarea class="editable" id="edit-${i}" oninput="editBody(${i},this.value)" ${editable?'':'readonly'}>${esc(m.body)}</textarea></div></div>
+ <div class="result-actions"><button class="btn secondary" onclick="regenerateLast(${i})">↻ Перегенерировать</button><button class="btn primary" onclick="submitReview(${i})" ${editable?'':'disabled'}>Отправить на проверку</button><button class="btn quiet" onclick="saveDraftFrom(${i})" ${editable?'':'disabled'}>Сохранить в черновики</button><button class="btn quiet" onclick="downloadDemo(${i})">↓ Скачать текст</button></div></div></div></div>`;
+}
+function renderMessages(){
+ const c=active();$('threadTitle').textContent=c?.title||'Новый диалог';$('threadMeta').textContent=c?.messages.length?'· История диалога':'· Новый диалог';
+ $('messages').innerHTML=c?.messages.length?c.messages.map(messageHtml).join(''):`<div class="empty-state"><div class="empty-logo"><span class="musya" role="img" aria-label="Муся"></span></div><h2>С чего начнём?</h2><p>Введите тему материала. В демонстрационной версии используются локальные шаблоны, доступно редактирование и хранение версий.</p><div class="suggestions"><button class="suggestion" onclick="suggest('Итоги студенческой научной конференции')">Научная конференция</button><button class="suggestion" onclick="suggest('Волонтёрская акция студентов')">Волонтёрская акция</button></div></div>`;
+}
+function scrollBottom(){const el=$('conversation');el.scrollTop=el.scrollHeight}
+function itemMessage(item){return state.chats.find(c=>c.id===item.chatId)?.messages[item.index]}
+function findItem(c,i){return state.materials.find(x=>x.chatId===c.id&&x.index===i)}
+function addItem(c,i,status){
+ const m=c.messages[i];let x=findItem(c,i);
+ if(!x){x={id:uid(),chatId:c.id,index:i,owner:c.owner,title:c.title,author:m.createdBy,kind:m.kind};state.materials.unshift(x)}
+ x.status=status;m.status=status;return x;
+}
+function saveDraftFrom(i){
+ const c=active(),m=c?.messages[i];if(!isCM()||!m?.result||!['Черновик','На доработке'].includes(m.status))return;
+ if(!m.body.trim()){toast('Введите текст материала');return}
+ addItem(c,i,m.status);persist();renderAll();toast('Материал сохранён в черновики','ok')
+}
+function submitReview(i){
+ const c=active(),m=c?.messages[i];if(!isCM()||!m?.result||!['Черновик','На доработке'].includes(m.status))return;
+ if(!m.body.trim()){toast('Введите текст материала');return}
+ const x=addItem(c,i,'На проверке');x.submittedBy=me().name;record('Отправил на проверку',c);persist();renderAll();toast('Материал отправлен на проверку','ok')
+}
+function changeStatus(id,to){
+ if(!isAdmin())return;const x=state.materials.find(m=>m.id===id);if(!x)return;
+ if(!(x.status==='На проверке'&&['Утверждён','На доработке'].includes(to)||x.status==='Утверждён'&&to==='Выпущен'))return;
+ x.status=to;const m=itemMessage(x);if(m)m.status=to;persist();renderAll();toast(to==='Выпущен'?'Материал выпущен внутри прототипа':to==='Утверждён'?'Материал утверждён':'Материал возвращён на доработку','ok')
+}
+function continueDraft(id){const x=state.materials.find(x=>x.id===id);if(isCM()&&x?.owner===currentUser)openChat(x.chatId)}
+function removeDraft(id){const i=state.materials.findIndex(x=>x.id===id&&x.owner===currentUser&&['Черновик','На доработке'].includes(x.status));if(!isCM()||i<0)return;state.materials.splice(i,1);persist();renderAll()}
+function downloadDemo(i){const c=active(),m=c?.messages[i];if(!isCM()||!m?.result)return;const url=URL.createObjectURL(new Blob([m.body],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='material-v'+m.version+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function materialRow(x,actions,details=false){const m=itemMessage(x);return `<div class="list-row"><div class="thumb">${x.kind==='video'?'▷':'▤'}</div><div class="row-main"><div class="row-title">${esc(x.title)} · версия ${m?.version||'—'}</div><div class="row-meta">Автор: ${esc(x.author)} · ${esc(x.status)}${x.submittedBy?' · Отправил: '+esc(x.submittedBy):''}</div>${details?`<details style="margin-top:8px;font-size:11px"><summary>Просмотреть текст</summary><div class="readonly-entry">${esc(m?.body)}</div></details>`:''}</div><div class="row-actions">${actions}</div></div>`}
+function renderMaterials(){
+ const review=state.materials.filter(x=>['На проверке','Утверждён'].includes(x.status));
+ $('modBadge').textContent=review.length;
+ $('modList').innerHTML=review.map(x=>materialRow(x,x.status==='На проверке'?`<button class="btn danger" onclick="changeStatus(${x.id},'На доработке')">На доработку</button><button class="btn primary" onclick="changeStatus(${x.id},'Утверждён')">Утвердить</button>`:`<button class="btn primary" onclick="changeStatus(${x.id},'Выпущен')">Выпустить</button>`,true)).join('')||'<p class="panel-sub">Очередь пуста.</p>';
+ $('draftList').innerHTML=state.materials.filter(x=>['Черновик','На доработке'].includes(x.status)&&(isAdmin()||x.owner===currentUser)).map(x=>materialRow(x,isCM()?`<button class="btn secondary" onclick="continueDraft(${x.id})">Продолжить</button><button class="btn quiet" onclick="removeDraft(${x.id})">Удалить</button>`:'',isAdmin())).join('')||'<p class="panel-sub">Сохранённых черновиков пока нет.</p>';
+ $('publishedList').innerHTML=state.materials.filter(x=>x.status==='Выпущен').map(x=>materialRow(x,'',true)).join('')||'<p class="panel-sub">Выпущенных материалов пока нет.</p>';
+}
+function renderUsers(){
+ if(!isAdmin())return;
+ $('userRows').innerHTML=state.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.role)}</td><td>${esc(u.email)}</td><td><span class="pill ${u.status==='Активен'?'on':'off'}">${esc(u.status)}</span></td><td>${u.id==='admin'?'—':`<div class="admin-control"><button class="btn quiet" onclick="toggleUser('${u.id}')">${u.status==='Активен'?'Заблокировать':'Разблокировать'}</button><button class="btn danger" onclick="deleteUser('${u.id}')">Удалить</button></div>`}</td></tr>`).join('');
+ $('auditList').innerHTML=state.audit.map(x=>`<div class="list-row"><div class="row-main"><div class="row-title">${esc(x.event)} · ${esc(x.material)}</div><div class="row-meta">${esc(x.user)} · ${esc(x.time)}</div></div></div>`).join('')||'<p class="panel-sub">Действий пока нет.</p>';
+ $('employeeChatList').innerHTML=state.users.filter(u=>u.role==='Контент-менеджер').map(u=>`<div class="list-row"><div class="row-main"><div class="row-title">${esc(u.name)}</div><div class="row-meta">${state.chats.filter(c=>c.owner===u.id).length} диалогов</div></div><button class="btn secondary" onclick="previewStaffChats('${u.id}')">Просмотреть</button></div>`).join('');
+}
+function addUser(){
+ if(!isAdmin())return;const name=prompt('Имя контент-менеджера:')?.trim();if(!name)return;const email=prompt('Электронная почта:')?.trim();if(!email)return;
+ if(!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)){toast('Некорректный адрес электронной почты');return}
+ if(state.users.some(u=>u.email.toLowerCase()===email.toLowerCase())){toast('Пользователь с такой почтой уже существует');return}
+ state.users.push({id:'u'+uid(),name,email,role:'Контент-менеджер',status:'Активен'});persist();renderAll();toast('Пользователь добавлен в прототип','ok')
+}
+function toggleUser(id){if(!isAdmin()||id==='admin')return;const u=state.users.find(u=>u.id===id);if(!u)return;u.status=u.status==='Активен'?'Заблокирован':'Активен';persist();renderAll();toast('Статус пользователя изменён','ok')}
+function deleteUser(id){if(!isAdmin()||id==='admin')return;const u=state.users.find(u=>u.id===id);if(!u||!confirm('Удалить пользователя «'+u.name+'»? История материалов сохранится.'))return;state.users=state.users.filter(u=>u.id!==id);persist();renderAll();toast('Пользователь удалён','ok')}
+function previewStaffChats(id){
+ if(!isAdmin())return;const u=state.users.find(x=>x.id===id);if(!u)return;
+ $('employeeChatPreview').innerHTML=`<h3>Диалоги: ${esc(u.name)}</h3>`+state.chats.filter(x=>x.owner===id).map(c=>`<div class="list-row"><div class="row-main">${esc(c.title)}</div><button class="btn secondary" onclick="previewStaffThread(${c.id})">Открыть</button></div>`).join('')+'<div id="staffThread"></div>';
+}
+function previewStaffThread(id){if(!isAdmin())return;const c=state.chats.find(x=>x.id===id);if(!c)return;$('staffThread').innerHTML=c.messages.map(m=>`<div class="readonly-entry"><strong>${m.who==='user'?'Запрос':'Демонстрационный ответ'}</strong>\n${esc(m.text)}${m.body?'\n\n'+esc(m.body):''}</div>`).join('')}
+function renderAll(){renderChatList();renderMaterials();renderSwitcher();if(isCM())renderMessages();if(isAdmin())renderUsers()}
+let toastTimer;function toast(s,k){const t=$('toast');t.textContent=s;t.className='toast show'+(k?' '+k:'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2500)}
+$('keyRows').innerHTML=['Генерация текста','Генерация изображений','Генерация видео','Telegram','ВКонтакте'].map(k=>`<tr><td>${k}</td><td>${k==='Генерация текста'?'Локальные шаблоны':'Внешний сервис'}</td><td><span class="pill off">Не подключён</span></td></tr>`).join('');
+if(!managers().some(u=>u.id===currentUser))currentUser=managers()[0]?.id||'admin';
+setRole(currentUser==='admin'?'admin':'cm');
+
+</script>
+</body>
+</html>
